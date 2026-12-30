@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { placarDaBarra, riscoRetorno } from "./placarBarra.js";
+import { comVizinhos, placarDaBarra, riscoRetorno } from "./placarBarra.js";
 
 const SEIS = [1, 2, 3, 4, 5, 6];
 
@@ -31,4 +31,14 @@ test("pior queda é medida a partir do ponto mais alto", () => {
 test("6 fichas têm risco retorno de 1 para 5", () => {
   assert.equal(riscoRetorno(6), 5);
   assert.equal(riscoRetorno(0), null);
+});
+
+test("dourado com 1 vizinho de cada lado na roleta", () => {
+  assert.deepEqual(comVizinhos([3]), [35, 3, 26]);
+  assert.deepEqual(comVizinhos([0]), [26, 0, 32]); // a roleta dá a volta
+  assert.deepEqual(comVizinhos([]), []);
+});
+
+test("dois dourados vizinhos não apostam duas fichas no mesmo número", () => {
+  assert.deepEqual(comVizinhos([0, 32]).sort((a, b) => a - b), [0, 15, 26, 32]);
 });

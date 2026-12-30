@@ -23,11 +23,19 @@ export default function placarBarraPatch() {
   // O que a barra mostrava depois de cada giro, com as características que estão ligadas agora.
   const indicadosPorGiro = useMemo(() => entries.map((_, i) =>
     numerosDaBarra(calcDominancia(entries.slice(Math.max(0, i - 5), i + 1)), excludedDom)), [entries, excludedDom]);
-  const placarBarra = useMemo(() => placarDaBarra(entries.map(e=>e.num), indicadosPorGiro), [entries, indicadosPorGiro]);
-  const placarJsx = entries.length > 0 && <PlacarBarra placar={placarBarra} agora={indicadosPorGiro[entries.length-1]}/>;
+  // O número dourado de cada giro (mesma regra do aro) com 1 vizinho de cada lado.
+  const douradosPorGiro = useMemo(() => douradosDaSessao(entries, indicadosPorGiro), [entries, indicadosPorGiro]);
+  const placares = useMemo(() => {
+    const nums = entries.map(e=>e.num);
+    return [
+      {titulo:"Barra", cor:"#f59e0b", placar:placarDaBarra(nums, indicadosPorGiro), agora:indicadosPorGiro.at(-1)},
+      {titulo:"Dourado + 1 viz", cor:"#FFD700", placar:placarDaBarra(nums, douradosPorGiro), agora:douradosPorGiro.at(-1), listar:true},
+    ];
+  }, [entries, indicadosPorGiro, douradosPorGiro]);
+  const placarJsx = entries.length > 0 && <PlacarBarra placares={placares}/>;
 ` + src.slice(b + fim.length);
 
-      troca('import Grupos from "./Grupos.jsx";', 'import Grupos from "./Grupos.jsx";\nimport PlacarBarra from "./PlacarBarra.jsx";\nimport { placarDaBarra } from "./placarBarra.js";');
+      troca('import Grupos from "./Grupos.jsx";', 'import Grupos from "./Grupos.jsx";\nimport PlacarBarra from "./PlacarBarra.jsx";\nimport { comVizinhos, placarDaBarra } from "./placarBarra.js";');
       troca('export default function DestroyerRaceTable() {', `function calcDominancia(entries) {
 ${corpo}    return result;
 }
@@ -39,6 +47,10 @@ function numerosDaBarra(dom, desligadas) {
   if (!chaves.length) return [];
   const nums = DOM_DO_NUMERO.flatMap((d, n) => chaves.every(k => d[k]?.val === dom[k].val) ? [n] : []);
   return nums.length <= 12 ? nums : [];
+}
+function douradosDaSessao(entries, indicados) {
+  return entries.map((e, i) => indicados[i].length
+    ? comVizinhos(maisFamiliares(indicados[i], getHistorico(entries, i, e.num).map(h => h.num)).nums) : []);
 }
 
 export default function DestroyerRaceTable() {`);

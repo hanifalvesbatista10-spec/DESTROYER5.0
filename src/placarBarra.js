@@ -1,3 +1,5 @@
+import { RACETRACK } from "./validador/engine.js";
+
 // Placar da barra de dominância: trata cada indicação como uma entrada, com uma
 // ficha em cada número. Acerto no pleno paga 35 para 1 (voltam 36 fichas).
 //
@@ -21,6 +23,15 @@ export function placarDaBarra(nums, indicados) {
     r.ultima = { numero: nums[i + 1], acertou, ganho };
   }
   return r;
+}
+
+// Os números dados mais 1 vizinho de cada lado na roleta, sem repetir ficha.
+export function comVizinhos(nums) {
+  const t = RACETRACK.length;
+  return [...new Set(nums.flatMap(n => {
+    const i = RACETRACK.indexOf(n);
+    return [RACETRACK[(i - 1 + t) % t], n, RACETRACK[(i + 1) % t]];
+  }))];
 }
 
 // Risco retorno de uma entrada com n fichas: quanto se ganha para cada 1 arriscado.
