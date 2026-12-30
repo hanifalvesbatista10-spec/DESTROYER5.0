@@ -26,9 +26,8 @@ import saturationFocusPatch from './vite-saturation-focus.js'
 import filterResultsLayoutPatch from './vite-filter-results-layout.js'
 import pcaColumnPatch from './vite-pca-column.js'
 import grupoColumnPatch from './vite-grupo-column.js'
-import placarBarraPatch from './vite-placar-barra.js'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [lineEndingsPatch(), destroyerPatch(), radarCleanup(), targetDuziaPatch(), focusRepetitionPatch(), terminalFilterPatch(), last3ClickFilterPatch(), hiddenCharacteristicsPatch(), signalFeedbackPatch(), directedAnalysisPatch(), directedWheelRefinePatch(), directedAnalysisHistoryLockPatch(), terminalSideAlertPatch(), terminalStrategyBacktestPatch(), terminalNeighborWeightPatch(), backtestTogglePatch(), terminalVisualQualityPatch(), terminalSpaceCleanupPatch(), terminalActivationNowPatch(), cdFocusModePatch(), ruasFocusModePatch(), ruaModeRefinePatch(), saturationFocusPatch(), filterResultsLayoutPatch(), pcaColumnPatch(), grupoColumnPatch(), placarBarraPatch(), react()],
+  plugins: [lineEndingsPatch(), destroyerPatch(), radarCleanup(), targetDuziaPatch(), focusRepetitionPatch(), terminalFilterPatch(), last3ClickFilterPatch(), hiddenCharacteristicsPatch(), signalFeedbackPatch(), directedAnalysisPatch(), directedWheelRefinePatch(), directedAnalysisHistoryLockPatch(), terminalSideAlertPatch(), terminalStrategyBacktestPatch(), terminalNeighborWeightPatch(), backtestTogglePatch(), terminalVisualQualityPatch(), terminalSpaceCleanupPatch(), terminalActivationNowPatch(), cdFocusModePatch(), ruasFocusModePatch(), ruaModeRefinePatch(), saturationFocusPatch(), filterResultsLayoutPatch(), pcaColumnPatch(), grupoColumnPatch(), react()],
 })
