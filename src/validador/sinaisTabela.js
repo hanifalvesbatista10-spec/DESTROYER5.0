@@ -4,6 +4,8 @@
 // Se a lógica da tabela mudar, atualize aqui e rode o teste de paridade.
 /* eslint-disable no-unused-vars */
 
+import { grupoDe } from "../grupos.js";
+
 const RED_NUMS = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 
 const LADO_RACE = {
@@ -167,7 +169,7 @@ function getOpo(n) {
 function buildEntry(n, id) {
   return { id, num:n, cor:getColor(n), corAbrev:getCorAbrev(getColor(n)),
     lado:getLado(n), regiao:getRegiao(n), duzia:getDuzia(n),
-    paridade:getParidade(n), gp:getGP(n), rua:getRua(n), coluna:getColuna(n), parte:getParte(n), altobaixo:getAltoBaixo(n), setor:getSetor(n), regtrack:getRegTrack(n), cavalo:getCavalo(n), grupoDezena:getGrupoDezena(n), fra:getFra(n), opo:getOpo(n), pca:getPCA(n) };
+    paridade:getParidade(n), gp:getGP(n), rua:getRua(n), coluna:getColuna(n), parte:getParte(n), altobaixo:getAltoBaixo(n), setor:getSetor(n), regtrack:getRegTrack(n), cavalo:getCavalo(n), grupoDezena:getGrupoDezena(n), fra:getFra(n), opo:getOpo(n), pca:getPCA(n), grupo:grupoDe(n) };
 }
 
 const RACETRACK = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
@@ -194,6 +196,7 @@ const MULTI_FIELDS = [
   {k:"fra",     fn:e=>e.fra,     label:"FRA"},
   {k:"opo",     fn:e=>e.opo,     label:"OPO"},
   {k:"pca",     fn:e=>e.pca,     label:"P/C/A"},
+  {k:"grupo",   fn:e=>e.grupo,   label:"GRP"},
 ];
 
 const PAIR_INTERVAL_FIELDS = [

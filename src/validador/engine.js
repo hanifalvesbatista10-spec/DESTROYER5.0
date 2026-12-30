@@ -6,6 +6,7 @@
 
 import { sinaisDaSessao, TIPOS_TABELA } from "./sinaisTabela.js";
 import { CAVALOS, cavalosRua } from "./estrategiasPersonalizadas.js";
+import { ESTRATEGIAS_GRUPO, apostasDeGrupo, grupoDe } from "../grupos.js";
 
 const RED = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const TIER = new Set([5,8,10,11,13,16,23,24,27,30,33,36]);
@@ -52,6 +53,7 @@ export const COLUMNS = [
   { key: "fra", label: "FRA", fn: n => n === 0 ? "—" : findIn(FRA, n) },
   { key: "grupoDezena", label: "Casa", fn: n => String(Math.min(Math.floor(n / 10), 3) * 10) },
   { key: "opo", label: "OPO", fn: n => n === 0 ? "—" : (OPO_ZERO.has(n) ? "ZERO" : "DEZ") },
+  { key: "grupo", label: "Grupo", fn: grupoDe },
 ];
 
 // Para cada coluna: lista de categorias, números de cada categoria e código de cada número.
@@ -200,7 +202,7 @@ export function padroes(seqs, col, K) {
 
 const KNN_M = 40, KNN_TOP = 6, KNN_MIN_HIST = 300;
 
-// Compara a situação atual (últimos W giros, nas 17 colunas) com todos os
+// Compara a situação atual (últimos W giros, em todas as colunas) com todos os
 // momentos anteriores e aposta nos números que mais vieram depois dos mais parecidos.
 export function situacao(seqs, W) {
   const wins = [], next = [], gs = [];
@@ -215,7 +217,7 @@ export function situacao(seqs, W) {
   });
   const events = [];
   let agora = null;
-  const hist = new Int32Array(17 * W + 1);
+  const hist = new Int32Array(COLUMNS.length * W + 1);
   const score = new Int32Array(wins.length);
   for (let i = KNN_MIN_HIST; i < wins.length; i++) {
     hist.fill(0);
@@ -358,6 +360,24 @@ export function cavalosDoHistorico(seqs) {
   return { porTipo, placar, abertas, recentes };
 }
 
+// Estratégias de grupo (ver src/grupos.js), cada sessão percorrida separada.
+export function gruposDoHistorico(seqs) {
+  const porTipo = Object.fromEntries(Object.keys(ESTRATEGIAS_GRUPO).map(t => [t, { events: [], agora: null }]));
+  let g = 0;
+  seqs.forEach((s, si) => {
+    for (let t = 1; t <= s.length; t++) {
+      const agora = t === s.length;
+      if (agora && si !== seqs.length - 1) break;
+      for (const [tipo, a] of Object.entries(apostasDeGrupo(s.slice(0, t)))) {
+        if (agora) porTipo[tipo].agora = { nums: a.nums, detalhe: a.detalhe };
+        else porTipo[tipo].events.push({ g: g + t, hit: a.nums.includes(s[t]) ? 1 : 0, bet: a.nums.length });
+      }
+    }
+    g += s.length;
+  });
+  return porTipo;
+}
+
 // ---------- validação ----------
 
 export const MIN_HISTORICO = 500;
@@ -383,6 +403,10 @@ export function validar(sessoes) {
   const daEstrategiaCavalos = () => (cavalos ||= cavalosDoHistorico(seqs));
   for (const c of Object.keys(CAVALOS))
     estrategias.push({ id: `pers:cavalo:${c}`, familia: "Estratégia personalizada", label: `Cavalo ${c} × Rua`, sempre: true, run: () => daEstrategiaCavalos().porTipo[`pers:cavalo:${c}`] });
+
+  let grupos;
+  for (const [tipo, label] of Object.entries(ESTRATEGIAS_GRUPO))
+    estrategias.push({ id: `grupo:${tipo}`, familia: "Grupos", label, sempre: true, run: () => (grupos ||= gruposDoHistorico(seqs))[tipo] });
 
   const zc = zCritico(0.05 / estrategias.length);
   const corte = Math.floor(total * (1 - PARTE_TESTE));

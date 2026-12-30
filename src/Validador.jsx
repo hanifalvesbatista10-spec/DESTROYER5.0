@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { CONF_ALERTA, parseHistorico, pct, sessoesRepetidas } from "./validador/engine.js";
 import { hoje, useSessoes } from "./sessaoCompartilhada.js";
 import { CAVALOS } from "./validador/estrategiasPersonalizadas.js";
+import Grupos from "./Grupos.jsx";
 
 const RED = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const numBg = n => n === 0 ? "#15803d" : RED.has(n) ? "#CC0000" : "#1f1f1f";
@@ -237,6 +238,32 @@ function Personalizadas({ res }) {
   );
 }
 
+// Grupos (cor + par/ímpar + alto/baixo) em todo o histórico, com o que cada
+// estratégia de grupo rendeu de verdade.
+function PainelGrupos({ res, sessoes }) {
+  const seqs = useMemo(() => sessoes.filter((_, i) => !res?.repetidas.includes(i)).map(s => s.nums).filter(s => s.length), [sessoes, res]);
+  if (!res || !seqs.length) return null;
+  return (
+    <div style={PANEL}>
+      <h2 style={H2}>Grupos</h2>
+      <Grupos sessoes={seqs} sempreAberto />
+      {res.estrategias.filter(e => e.familia === "Grupos").map(e => (
+        <div key={e.id} style={{ borderTop: "1px solid #1d1d1d", padding: "6px 0", fontSize: 11, color: "#999" }}>
+          <b style={{ color: "#ddd" }}>{e.label}</b>: {e.geral.n
+            ? <>{pct(e.geral.taxa)} vs {pct(e.geral.acaso)} acaso · <span style={{ color: e.geral.saldo > 0 ? "#86efac" : "#fca5a5" }}>{sinalRet(retorno(e.geral))}</span> · {e.geral.n} vezes</>
+            : "sem histórico ainda"}
+          <span style={{ color: e.liberada ? "#22c55e" : "#666" }}> · {e.liberada ? "APROVADA" : "não aprovada"}</span>
+          {e.agora && (
+            <div style={{ display: "flex", gap: 4, alignItems: "center", flexWrap: "wrap", marginTop: 4, opacity: e.liberada ? 1 : 0.6 }}>
+              <span>agora:</span>{e.agora.nums.map(n => <Bola key={n} n={n} size={20} />)}<span>{e.agora.detalhe}</span>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // Os 15 sinais que a tabela DESTROYER forma, com o resultado real de cada um.
 function SinaisTabela({ res }) {
   if (!res) return null;
@@ -437,7 +464,7 @@ export default function Validador() {
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", gap: 14, alignItems: "start" }}>
-        <div style={{ display: "grid", gap: 14 }}>
+        <div style={{ display: "grid", gap: 14, gridTemplateColumns: "minmax(0, 1fr)", minWidth: 0 }}>
           <div style={PANEL}>
             <h2 style={H2}>Sessão atual · {dataBR(atual.date)} · {atual.nums.length} números</h2>
             <div style={{ display: "flex", gap: 4, flexWrap: "wrap", minHeight: 30, marginBottom: 10 }}>
@@ -457,9 +484,10 @@ export default function Validador() {
           <Historico sessoes={sessoes} setSessoes={setSessoes} />
         </div>
 
-        <div style={{ display: "grid", gap: 14 }}>
+        <div style={{ display: "grid", gap: 14, gridTemplateColumns: "minmax(0, 1fr)", minWidth: 0 }}>
           <Sinal res={res} calculando={calculando} />
           <Confluencia res={res} />
+          <PainelGrupos res={res} sessoes={sessoes} />
           <Personalizadas res={res} />
           <SinaisTabela res={res} />
           <Estrategias res={res} />

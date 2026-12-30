@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { COLUMNS, parseHistorico, juntarSobrepostas, validar, zCritico, padroes, situacao, cruzado, sessoesRepetidas } from "./engine.js";
+import { COLUMNS, parseHistorico, juntarSobrepostas, validar, zCritico, padroes, situacao, cruzado, sessoesRepetidas, gruposDoHistorico } from "./engine.js";
 
 function rng(seed) {
   let s = seed >>> 0;
@@ -76,6 +76,15 @@ test("previsões passadas não mudam quando chegam números novos (não olha o f
     assert.ok(a.length > 0);
     assert.deepEqual(b, a);
   }
+});
+
+test("grupos: entram como coluna e não olham o futuro", () => {
+  assert.ok(COLUMNS.some(c => c.key === "grupo"));
+  const nums = aleatorio(600, 14);
+  const a = gruposDoHistorico([nums.slice(0, 300), nums.slice(300, 500)]);
+  const b = gruposDoHistorico([nums.slice(0, 300), nums.slice(300)]);
+  for (const t of Object.keys(a)) assert.deepEqual(b[t].events.filter(e => e.g < 500), a[t].events, t);
+  assert.ok(a.consolidado.events.length > 0);
 });
 
 test("z crítico corrige por muitas estratégias", () => {
